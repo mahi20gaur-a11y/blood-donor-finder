@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#c81e1e" />
+  <meta name="description" content="BloodLink India — Find verified, eligible blood donors near you across 65+ Indian cities and broadcast urgent blood requests." />
+  <title>BloodLink India — Blood Donor Finder PWA</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/icons/icon-192.svg" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <!-- Offline Status Banner -->
+  <div id="offline-banner" class="offline-banner" role="status" aria-live="polite" hidden>
+    <span>You are offline. Viewing cached donor information; live updates will resume when connected.</span>
+  </div>
+
+  <!-- Sticky Header -->
+  <header class="site-header" role="banner">
+    <div class="container header-inner">
+      <a href="#home" class="brand" aria-label="BloodLink India Home">
+        <svg class="brand-logo" width="36" height="36" viewBox="0 0 64 64" aria-hidden="true">
+          <path d="M32 4C32 4 10 28 10 42a22 22 0 0 0 44 0C54 28 32 4 32 4z" fill="currentColor"/>
+          <rect x="28.5" y="30" width="7" height="20" rx="2" fill="#ffffff"/>
+          <rect x="22" y="36.5" width="20" height="7" rx="2" fill="#ffffff"/>
+        </svg>
+        <span class="brand-text">
+          <strong>BloodLink</strong>
+          <small>India Donor Network</small>
+        </span>
+      </a>
+
+      <div class="header-actions-mobile">
+        <a href="#emergency" class="btn btn-emergency btn-sm" id="header-emergency-btn">
+          Need blood urgently?
+        </a>
+        <button
+          type="button"
+          id="menu-toggle"
+          class="icon-btn menu-toggle"
+          aria-label="Toggle navigation menu"
+          aria-expanded="false"
+          aria-controls="primary-nav"
+        >
+          <span class="hamburger-lines" aria-hidden="true"></span>
+        </button>
+      </div>
+
+      <nav id="primary-nav" class="primary-nav" aria-label="Main navigation">
+        <ul class="nav-list">
+          <li><a href="#home" class="nav-link" data-route="home">Home</a></li>
+          <li><a href="#find" class="nav-link" data-route="find">Find Donors</a></li>
+          <li><a href="#register" class="nav-link" data-route="register">Donate</a></li>
+          <li><a href="#compatibility" class="nav-link" data-route="compatibility">Compatibility</a></li>
+          <li><a href="#stats" class="nav-link" data-route="stats">Stats</a></li>
+          <li><a href="#about" class="nav-link" data-route="about">About</a></li>
+          <li id="nav-auth-item"><a href="#auth" class="nav-link" data-route="auth">Sign In</a></li>
+          <li id="nav-profile-item" hidden><a href="#profile" class="nav-link" data-route="profile">My Profile</a></li>
+          <li id="nav-admin-item" hidden><a href="#admin" class="nav-link" data-route="admin">Admin</a></li>
+        </ul>
+
+        <div class="nav-utilities">
+          <a href="#emergency" class="btn btn-emergency desktop-emergency-btn">
+            Need blood urgently?
+          </a>
+          <button type="button" id="install-app-btn" class="btn btn-outline btn-sm" hidden>
+            Install App
+          </button>
+          <button
+            type="button"
+            id="theme-toggle"
+            class="icon-btn"
+            aria-label="Toggle light and dark theme"
+            title="Toggle theme"
+          >
+            <span id="theme-icon" aria-hidden="true">🌙</span>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" tabindex="-1">
+    <!-- HOME SECTION -->
+    <section id="section-home" class="page-section" data-route="home" aria-labelledby="hero-heading">
+      <div class="hero">
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <span class="pill-badge">24/7 Community Blood Network</span>
+            <h1 id="hero-heading">Every Drop Counts. Find Eligible Blood Donors Near You.</h1>
+            <p class="hero-subtitle">
+              Connect directly with verified, eligible voluntary blood donors across 65+ Indian cities. Zero middlemen, privacy-protected contacts, and instant emergency matching.
+            </p>
+            <div class="hero-ctas">
+              <a href="#find" class="btn btn-primary btn-lg">Find a Donor</a>
+              <a href="#register" class="btn btn-outline btn-lg">Register as Donor</a>
+              <a href="#emergency" class="btn btn-emergency btn-lg">Urgent Blood Request</a>
+            </div>
+          </div>
+
+          <div class="hero-card" aria-label="Live community impact counters">
+            <h2>Live Network Pulse</h2>
+            <div class="stats-mini-grid">
+              <div class="stat-tile">
+                <span class="stat-value" id="home-total-donors">--</span>
+                <span class="stat-label">Registered Donors</span>
+              </div>
+              <div class="stat-tile">
+                <span class="stat-value" id="home-available-donors">--</span>
+                <span class="stat-label">Available Now</span>
+              </div>
+              <div class="stat-tile">
+                <span class="stat-value" id="home-eligible-donors">--</span>
+                <span class="stat-label">90-Day Eligible</span>
+              </div>
+              <div class="stat-tile">
+                <span class="stat-value" id="home-open-requests">--</span>
+                <span class="stat-label">Active Requests</span>
+              </div>
+            </div>
+            <p class="muted-note">Eligibility is automatically verified using the standard 90-day donation cooling period.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="container section-block">
+        <h2 class="section-title">How BloodLink Works</h2>
+        <div class="cards-3">
+          <article class="info-card">
+            <div class="step-num" aria-hidden="true">1</div>
+            <h3>Search or Broadcast</h3>
+            <p>Filter donors by blood group, city, or GPS radius — or submit an urgent patient request for instant matching.</p>
+          </article>
+          <article class="info-card">
+            <div class="step-num" aria-hidden="true">2</div>
+            <h3>Check Eligibility &amp; Distance</h3>
+            <p>Every donor card displays real-time availability, 90-day medical eligibility, verification badge, and distance in km.</p>
+          </article>
+          <article class="info-card">
+            <div class="step-num" aria-hidden="true">3</div>
+            <h3>Connect Safely</h3>
+            <p>Reveal contact details with rate-limit protection, then call or message on WhatsApp in one tap.</p>
+          </article>
+        </div>
+      </div>
+
+      <div class="alt-band">
+        <div class="container section-block">
+          <h2 class="section-title">Why Donate Blood?</h2>
+          <div class="cards-3">
+            <article class="info-card">
+              <h3>Save Up to 3 Lives</h3>
+              <p>A single unit of whole blood can be separated into red cells, plasma, and platelets to help multiple patients.</p>
+            </article>
+            <article class="info-card">
+              <h3>Zero Cost, Quick Recovery</h3>
+              <p>The donation takes only 10–15 minutes, and your body replenishes fluid volume within 24–48 hours.</p>
+            </article>
+            <article class="info-card">
+              <h3>Your Privacy First</h3>
+              <p>Keep your phone number masked in public listings and toggle your availability anytime from your profile.</p>
+            </article>
+          </div>
+        </div>
+      </div>
+
+      <div class="container section-block">
+        <h2 class="section-title">Frequently Asked Questions</h2>
+        <div class="faq-list" id="faq-accordion">
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>Who is eligible to register as a blood donor?</span>
+              <span class="faq-icon" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-panel" hidden>
+              <p>Healthy adults aged 18 to 65 years weighing at least 50 kg can donate blood. Our system automatically enforces a 90-day waiting window after your last recorded donation.</p>
+            </div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>How is my phone number protected?</span>
+              <span class="faq-icon" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-panel" hidden>
+              <p>By default, donor phone numbers are masked (e.g., ******3210) in public search results. Genuine seekers use a rate-limited reveal button or log in to view contacts.</p>
+            </div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>Does this app work without GPS permission?</span>
+              <span class="faq-icon" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-panel" hidden>
+              <p>Yes! If you decline location access or are on a desktop, simply pick any of the 65+ supported Indian cities and we calculate distance using built-in city coordinates.</p>
+            </div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>Can I use BloodLink offline during an emergency?</span>
+              <span class="faq-icon" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-panel" hidden>
+              <p>Yes. BloodLink is an installable PWA. Your most recently fetched donor list is cached locally so you can still view donor cards even if your signal drops.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FIND DONORS SECTION -->
+    <section id="section-find" class="page-section container section-block" data-route="find" aria-labelledby="find-heading" hidden>
+      <div class="section-header-row">
+        <div>
+          <h1 id="find-heading">Find Blood Donors</h1>
+          <p class="section-subtitle">Search available, medically eligible donors by blood group, city, or proximity.</p>
+        </div>
+        <button type="button" id="find-use-location-btn" class="btn btn-outline">
+          Use my location
+        </button>
+      </div>
+
+      <form id="find-filters-form" class="filter-panel" novalidate>
+        <div class="filter-grid">
+          <div class="field">
+            <label for="filter-blood-group">Blood Group</label>
+            <select id="filter-blood-group" name="bloodGroup">
+              <option value="">All Groups</option>
+              <option value="A+">A+</option>
+              <option value="A-">A-</option>
+              <option value="B+">B+</option>
+              <option value="B-">B-</option>
+              <option value="AB+">AB+</option>
+              <option value="AB-">AB-</option>
+              <option value="O+">O+</option>
+              <option value="O-">O-</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="filter-city">City</label>
+            <input id="filter-city" name="city" type="text" list="indian-cities-datalist" placeholder="e.g. Mumbai, Bengaluru" />
+          </div>
+
+          <div class="field">
+            <label for="filter-radius">Radius (km)</label>
+            <select id="filter-radius" name="radiusKm">
+              <option value="">Any distance</option>
+              <option value="10">Within 10 km</option>
+              <option value="25">Within 25 km</option>
+              <option value="50" selected>Within 50 km</option>
+              <option value="100">Within 100 km</option>
+              <option value="250">Within 250 km</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="filter-sort">Sort By</label>
+            <select id="filter-sort" name="sort">
+              <option value="nearest">Nearest first</option>
+              <option value="recent">Recently active</option>
+              <option value="name">Name (A–Z)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="filter-toggles">
+          <label class="checkbox-label">
+            <input type="checkbox" id="filter-available" checked />
+            <span>Available only</span>
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" id="filter-eligible" checked />
+            <span>90-day eligible only</span>
+          </label>
+          <div class="filter-actions">
+            <button type="submit" class="btn btn-primary">Search Donors</button>
+            <button type="button" id="filter-reset-btn" class="btn btn-ghost">Reset</button>
+          </div>
+        </div>
+
+        <p id="find-location-status" class="location-status" aria-live="polite"></p>
+      </form>
+
+      <div id="find-results-meta" class="results-meta" aria-live="polite"></div>
+
+      <!-- Skeleton loader -->
+      <div id="donors-skeleton" class="donor-grid" hidden aria-hidden="true">
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+      </div>
+
+      <!-- Empty state -->
+      <div id="donors-empty" class="empty-state" hidden>
+        <h3>No matching donors found</h3>
+        <p>Try expanding your search radius, clearing the city filter, or posting an urgent blood request to notify compatible blood groups.</p>
+        <a href="#emergency" class="btn btn-emergency">Post Emergency Request</a>
+      </div>
+
+      <!-- Donor cards -->
+      <div id="donors-list" class="donor-grid" aria-live="polite"></div>
+
+      <div id="donors-pagination" class="pagination-bar" hidden>
+        <button type="button" id="load-more-donors-btn" class="btn btn-outline">Load More Donors</button>
+      </div>
+    </section>
+
+    <!-- REGISTER DONOR SECTION -->
+    <section id="section-register" class="page-section container section-block" data-route="register" aria-labelledby="register-heading" hidden>
+      <div class="form-container">
+        <h1 id="register-heading">Become a Blood Donor</h1>
+        <p class="section-subtitle">Create your voluntary donor profile. Your contact number stays masked until needed.</p>
+
+        <div id="register-already-exists" class="notice-banner" hidden>
+          <p>You already have an active donor profile.</p>
+          <a href="#profile" class="btn btn-primary btn-sm">Manage My Profile</a>
+        </div>
+
+        <form id="register-donor-form" class="card-form" novalidate>
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="reg-name">Full Name *</label>
+              <input id="reg-name" name="name" type="text" required minlength="2" maxlength="80" placeholder="Aarav Sharma" />
+              <span class="field-error" id="err-reg-name"></span>
+            </div>
+
+            <div class="field">
+              <label for="reg-phone">10-Digit Mobile Number *</label>
+              <input id="reg-phone" name="phone" type="tel" inputmode="numeric" required placeholder="9876543210" />
+              <span class="field-error" id="err-reg-phone"></span>
+            </div>
+
+            <div class="field" id="reg-password-group">
+              <label for="reg-password">Account Password * (min 6 chars)</label>
+              <input id="reg-password" name="password" type="password" minlength="6" autocomplete="new-password" placeholder="Create a password" />
+              <span class="field-error" id="err-reg-password"></span>
+            </div>
+
+            <div class="field">
+              <label for="reg-age">Age (18–65) *</label>
+              <input id="reg-age" name="age" type="number" min="18" max="65" required placeholder="26" />
+              <span class="field-error" id="err-reg-age"></span>
+            </div>
+
+            <div class="field">
+              <label for="reg-gender">Gender *</label>
+              <select id="reg-gender" name="gender" required>
+                <option value="">Select gender</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+              </select>
+              <span class="field-error" id="err-reg-gender"></span>
+            </div>
+
+            <div class="field">
+              <label for="reg-blood-group">Blood Group *</label>
+              <select id="reg-blood-group" name="bloodGroup" required>
+                <option value="">Select blood group</option>
+                <option value="A+">A+</option>
+                <option value="A-">A-</option>
+                <option value="B+">B+</option>
+                <option value="B-">B-</option>
+                <option value="AB+">AB+</option>
+                <option value="AB-">AB-</option>
+                <option value="O+">O+</option>
+                <option value="O-">O-</option>
+              </select>
+              <span class="field-error" id="err-reg-blood-group"></span>
+            </div>
+
+            <div class="field">
+              <label for="reg-city">City *</label>
+              <div class="input-with-btn">
+                <input id="reg-city" name="city" type="text" list="indian-cities-datalist" required placeholder="Select or type city" />
+                <button type="button" id="reg-use-gps-btn" class="btn btn-outline btn-sm">GPS</button>
+              </div>
+              <span class="field-error" id="err-reg-city"></span>
+            </div>
+
+            <div class="field">
+              <label for="reg-last-donation">Last Donation Date (optional)</label>
+              <input id="reg-last-donation" name="lastDonationDate" type="date" />
+              <span class="field-error" id="err-reg-last-donation"></span>
+            </div>
+          </div>
+
+          <input type="hidden" id="reg-lat" name="lat" />
+          <input type="hidden" id="reg-lng" name="lng" />
+          <p id="reg-gps-status" class="muted-note" aria-live="polite"></p>
+
+          <div class="checkbox-stack">
+            <label class="checkbox-label">
+              <input type="checkbox" id="reg-available" checked />
+              <span>I am currently available to donate</span>
+            </label>
+            <label class="checkbox-label">
+              <input type="checkbox" id="reg-hide-phone" checked />
+              <span>Mask my phone number in public listings (recommended)</span>
+            </label>
+            <label class="checkbox-label">
+              <input type="checkbox" id="reg-consent" required />
+              <span>I confirm I am medically fit (18–65 yrs, 50+ kg) and consent to be contacted for voluntary blood donation.</span>
+            </label>
+            <span class="field-error" id="err-reg-consent"></span>
+          </div>
+
+          <div class="medical-disclaimer" role="note">
+            <strong>Medical Disclaimer:</strong> BloodLink connects voluntary donors with patients. Final donor screening, hemoglobin testing, and transfusion safety checks must always be performed by a licensed blood bank or hospital.
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-lg" id="reg-submit-btn">Complete Donor Registration</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- EMERGENCY REQUEST SECTION -->
+    <section id="section-emergency" class="page-section container section-block" data-route="emergency" aria-labelledby="emergency-heading" hidden>
+      <div class="emergency-header">
+        <span class="pill-badge pill-danger">Urgent Patient Match</span>
+        <h1 id="emergency-heading">Need Blood Urgently?</h1>
+        <p class="section-subtitle">Submit patient details to immediately view compatible, available &amp; 90-day eligible donors sorted by distance.</p>
+      </div>
+
+      <div class="emergency-layout">
+        <form id="emergency-form" class="card-form" novalidate>
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="em-patient">Patient Name *</label>
+              <input id="em-patient" name="patientName" type="text" required placeholder="Patient full name" />
+            </div>
+
+            <div class="field">
+              <label for="em-blood-group">Required Blood Group *</label>
+              <select id="em-blood-group" name="bloodGroup" required>
+                <option value="">Select blood group</option>
+                <option value="A+">A+</option>
+                <option value="A-">A-</option>
+                <option value="B+">B+</option>
+                <option value="B-">B-</option>
+                <option value="AB+">AB+</option>
+                <option value="AB-">AB-</option>
+                <option value="O+">O+</option>
+                <option value="O-">O-</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="em-hospital">Hospital / Blood Bank *</label>
+              <input id="em-hospital" name="hospital" type="text" required placeholder="e.g. AIIMS, Apollo Hospital" />
+            </div>
+
+            <div class="field">
+              <label for="em-city">City *</label>
+              <div class="input-with-btn">
+                <input id="em-city" name="city" type="text" list="indian-cities-datalist" required placeholder="e.g. Delhi, Chennai" />
+                <button type="button" id="em-use-gps-btn" class="btn btn-outline btn-sm">GPS</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="em-contact">Attendant Contact (10 digits) *</label>
+              <input id="em-contact" name="contactNumber" type="tel" inputmode="numeric" required placeholder="9876543210" />
+            </div>
+
+            <div class="field">
+              <label for="em-units">Units Needed</label>
+              <input id="em-units" name="unitsNeeded" type="number" min="1" max="20" value="1" />
+            </div>
+
+            <div class="field">
+              <label for="em-urgency">Urgency Level</label>
+              <select id="em-urgency" name="urgency">
+                <option value="critical">Critical (Immediate)</option>
+                <option value="urgent" selected>Urgent (Within hours)</option>
+                <option value="normal">Scheduled</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="em-radius">Search Radius</label>
+              <select id="em-radius" name="radiusKm">
+                <option value="25">25 km</option>
+                <option value="50" selected>50 km</option>
+                <option value="100">100 km</option>
+                <option value="250">250 km</option>
+              </select>
+            </div>
+          </div>
+
+          <input type="hidden" id="em-lat" />
+          <input type="hidden" id="em-lng" />
+          <p id="em-gps-status" class="muted-note" aria-live="polite"></p>
+
+          <button type="submit" class="btn btn-emergency btn-lg">Find Compatible Donors Now</button>
+        </form>
+
+        <div id="emergency-results" class="emergency-results" aria-live="polite">
+          <div class="empty-state">
+            <h3>Instant Match Results</h3>
+            <p>Submit the request form to see verified &amp; eligible compatible donors ranked by proximity, with one-tap call and WhatsApp alerts.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMPATIBILITY SECTION -->
+    <section id="section-compatibility" class="page-section container section-block" data-route="compatibility" aria-labelledby="compat-heading" hidden>
+      <h1 id="compat-heading">Blood Compatibility Checker</h1>
+      <p class="section-subtitle">Select a patient's blood group to see compatible donor blood types and search matching donors immediately.</p>
+
+      <div class="compat-selector" role="group" aria-label="Select patient blood group">
+        <button type="button" class="compat-btn active" data-group="O-">O-</button>
+        <button type="button" class="compat-btn" data-group="O+">O+</button>
+        <button type="button" class="compat-btn" data-group="A-">A-</button>
+        <button type="button" class="compat-btn" data-group="A+">A+</button>
+        <button type="button" class="compat-btn" data-group="B-">B-</button>
+        <button type="button" class="compat-btn" data-group="B+">B+</button>
+        <button type="button" class="compat-btn" data-group="AB-">AB-</button>
+        <button type="button" class="compat-btn" data-group="AB+">AB+</button>
+      </div>
+
+      <div class="compat-result-card" id="compat-result-card">
+        <div class="compat-cols">
+          <div>
+            <h3>Can Receive Red Cells From</h3>
+            <div id="compat-receive-list" class="badge-group"></div>
+          </div>
+          <div>
+            <h3>Can Donate Red Cells To</h3>
+            <div id="compat-donate-list" class="badge-group"></div>
+          </div>
+        </div>
+        <p id="compat-fact" class="muted-note"></p>
+        <button type="button" id="compat-find-btn" class="btn btn-primary">Find compatible donors</button>
+      </div>
+    </section>
+
+    <!-- STATS SECTION -->
+    <section id="section-stats" class="page-section container section-block" data-route="stats" aria-labelledby="stats-heading" hidden>
+      <div class="section-header-row">
+        <div>
+          <h1 id="stats-heading">Community Donor Statistics</h1>
+          <p class="section-subtitle">Live blood group distribution and top active cities across the network.</p>
+        </div>
+        <button type="button" id="refresh-stats-btn" class="btn btn-outline btn-sm">Refresh Stats</button>
+      </div>
+
+      <div class="stats-kpi-grid">
+        <div class="kpi-card">
+          <span class="kpi-label">Total Registered Donors</span>
+          <strong class="kpi-value" id="stats-total">--</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Available Donors</span>
+          <strong class="kpi-value" id="stats-available">--</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">90-Day Eligible Donors</span>
+          <strong class="kpi-value" id="stats-eligible">--</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Verified Profiles</span>
+          <strong class="kpi-value" id="stats-verified">--</strong>
+        </div>
+      </div>
+
+      <div class="charts-grid">
+        <div class="chart-card">
+          <h2>Donors by Blood Group</h2>
+          <canvas id="blood-group-chart" width="600" height="300" aria-label="Bar chart of donors per blood group"></canvas>
+        </div>
+
+        <div class="chart-card">
+          <h2>Top 5 Active Cities</h2>
+          <div id="top-cities-bars" class="city-bars-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT & CONTACT SECTION -->
+    <section id="section-about" class="page-section container section-block" data-route="about" aria-labelledby="about-heading" hidden>
+      <h1 id="about-heading">About BloodLink India</h1>
+      <div class="about-grid">
+        <div class="about-info">
+          <article class="info-card">
+            <h2>Our Mission</h2>
+            <p>BloodLink India bridges the critical last-mile gap between hospital blood requirements and willing voluntary donors across India using privacy-first, zero-cost open web technology.</p>
+          </article>
+
+          <article class="info-card">
+            <h2>National Helpline &amp; Safety Note</h2>
+            <p>For immediate medical emergencies, call <strong>108</strong> (Ambulance) or <strong>104</strong> (National Health Helpline). You can also verify licensed blood bank stock via the Government of India <strong>e-RaktKosh</strong> portal.</p>
+          </article>
+
+          <article class="info-card">
+            <h2>Privacy &amp; Data Protection</h2>
+            <p>Phone numbers are masked by default, passwords are salted and hashed with bcrypt, and authentication uses HttpOnly cookies. We never sell or share donor information with third-party marketers.</p>
+          </article>
+        </div>
+
+        <form id="contact-form" class="card-form" novalidate>
+          <h2>Contact Us</h2>
+          <p class="section-subtitle">Questions, blood camp partnerships, or feedback? Send us a message.</p>
+          <div class="field">
+            <label for="contact-name">Your Name *</label>
+            <input id="contact-name" name="name" type="text" required minlength="2" placeholder="Full name" />
+          </div>
+          <div class="field">
+            <label for="contact-email">Email Address *</label>
+            <input id="contact-email" name="email" type="email" required placeholder="you@example.com" />
+          </div>
+          <div class="field">
+            <label for="contact-message">Message *</label>
+            <textarea id="contact-message" name="message" rows="5" required minlength="10" placeholder="How can we help?"></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary">Send Message</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- AUTH SECTION -->
+    <section id="section-auth" class="page-section container section-block" data-route="auth" aria-labelledby="auth-heading" hidden>
+      <div class="auth-wrapper">
+        <h1 id="auth-heading">Account Access</h1>
+        <div class="tab-bar" role="tablist">
+          <button type="button" class="tab-btn active" id="tab-login" role="tab" aria-selected="true">Sign In</button>
+          <button type="button" class="tab-btn" id="tab-signup" role="tab" aria-selected="false">Create Account</button>
+        </div>
+
+        <form id="login-form" class="card-form" novalidate>
+          <div class="field">
+            <label for="login-phone">10-Digit Mobile Number *</label>
+            <input id="login-phone" name="phone" type="tel" inputmode="numeric" required placeholder="9876543210" />
+          </div>
+          <div class="field">
+            <label for="login-password">Password *</label>
+            <input id="login-password" name="password" type="password" required autocomplete="current-password" placeholder="Enter your password" />
+          </div>
+          <button type="submit" class="btn btn-primary btn-lg">Sign In</button>
+        </form>
+
+        <form id="signup-form" class="card-form" novalidate hidden>
+          <div class="field">
+            <label for="signup-name">Full Name *</label>
+            <input id="signup-name" name="name" type="text" required minlength="2" placeholder="Your full name" />
+          </div>
+          <div class="field">
+            <label for="signup-phone">10-Digit Mobile Number *</label>
+            <div class="input-with-btn">
+              <input id="signup-phone" name="phone" type="tel" inputmode="numeric" required placeholder="9876543210" />
+              <button type="button" id="send-otp-btn" class="btn btn-outline btn-sm">Send OTP</button>
+            </div>
+          </div>
+          <div class="field" id="otp-verify-group" hidden>
+            <label for="signup-otp">Enter 6-Digit OTP (optional for quick signup)</label>
+            <div class="input-with-btn">
+              <input id="signup-otp" type="text" inputmode="numeric" maxlength="6" placeholder="6-digit OTP" />
+              <button type="button" id="verify-otp-btn" class="btn btn-outline btn-sm">Verify OTP</button>
+            </div>
+            <p id="otp-status-msg" class="muted-note" aria-live="polite"></p>
+          </div>
+          <div class="field">
+            <label for="signup-password">Password * (min 6 chars)</label>
+            <input id="signup-password" name="password" type="password" required minlength="6" autocomplete="new-password" placeholder="Choose a password" />
+          </div>
+          <button type="submit" class="btn btn-primary btn-lg">Create Account</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- PROFILE SECTION -->
+    <section id="section-profile" class="page-section container section-block" data-route="profile" aria-labelledby="profile-heading" hidden>
+      <div class="section-header-row">
+        <div>
+          <h1 id="profile-heading">My Donor Profile</h1>
+          <p class="section-subtitle" id="profile-account-summary"></p>
+        </div>
+        <button type="button" id="logout-btn" class="btn btn-outline">Sign Out</button>
+      </div>
+
+      <div id="profile-no-donor" class="empty-state" hidden>
+        <h3>No Donor Profile Yet</h3>
+        <p>Your account is active, but you haven't registered a blood donor profile yet.</p>
+        <a href="#register" class="btn btn-primary">Register as Donor</a>
+      </div>
+
+      <form id="profile-edit-form" class="card-form" hidden novalidate>
+        <div class="profile-status-badges" id="profile-badges"></div>
+
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="prof-name">Full Name</label>
+            <input id="prof-name" name="name" type="text" required minlength="2" />
+          </div>
+          <div class="field">
+            <label for="prof-phone">Mobile Number</label>
+            <input id="prof-phone" name="phone" type="tel" inputmode="numeric" required />
+          </div>
+          <div class="field">
+            <label for="prof-age">Age</label>
+            <input id="prof-age" name="age" type="number" min="18" max="65" required />
+          </div>
+          <div class="field">
+            <label for="prof-gender">Gender</label>
+            <select id="prof-gender" name="gender" required>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="prof-blood-group">Blood Group</label>
+            <select id="prof-blood-group" name="bloodGroup" required>
+              <option value="A+">A+</option>
+              <option value="A-">A-</option>
+              <option value="B+">B+</option>
+              <option value="B-">B-</option>
+              <option value="AB+">AB+</option>
+              <option value="AB-">AB-</option>
+              <option value="O+">O+</option>
+              <option value="O-">O-</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="prof-city">City</label>
+            <input id="prof-city" name="city" type="text" list="indian-cities-datalist" required />
+          </div>
+          <div class="field">
+            <label for="prof-last-donation">Last Donation Date</label>
+            <input id="prof-last-donation" name="lastDonationDate" type="date" />
+          </div>
+        </div>
+
+        <div class="checkbox-stack">
+          <label class="checkbox-label">
+            <input type="checkbox" id="prof-available" />
+            <span>Available to donate blood</span>
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" id="prof-hide-phone" />
+            <span>Hide phone number in public searches</span>
+          </label>
+        </div>
+
+        <div class="profile-actions">
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+          <button type="button" id="delete-profile-btn" class="btn btn-danger-outline">Delete Donor Profile</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ADMIN SECTION -->
+    <section id="section-admin" class="page-section container section-block" data-route="admin" aria-labelledby="admin-heading" hidden>
+      <div class="section-header-row">
+        <div>
+          <h1 id="admin-heading">Admin Moderation Dashboard</h1>
+          <p class="section-subtitle">Verify donors, monitor urgent blood requests, and review contact messages.</p>
+        </div>
+        <button type="button" id="admin-refresh-btn" class="btn btn-outline btn-sm">Refresh Data</button>
+      </div>
+
+      <div class="tab-bar" role="tablist">
+        <button type="button" class="tab-btn active" data-admin-tab="donors">Donors</button>
+        <button type="button" class="tab-btn" data-admin-tab="requests">Blood Requests</button>
+        <button type="button" class="tab-btn" data-admin-tab="messages">Messages</button>
+      </div>
+
+      <div id="admin-panel-donors" class="admin-panel"></div>
+      <div id="admin-panel-requests" class="admin-panel" hidden></div>
+      <div id="admin-panel-messages" class="admin-panel" hidden></div>
+    </section>
+
+    <!-- 404 SECTION -->
+    <section id="section-404" class="page-section container section-block" data-route="404" aria-labelledby="notfound-heading" hidden>
+      <div class="empty-state">
+        <h1 id="notfound-heading">404 — Page Not Found</h1>
+        <p>The page section you requested does not exist.</p>
+        <a href="#home" class="btn btn-primary">Return Home</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" role="contentinfo">
+    <div class="container footer-inner">
+      <p><strong>BloodLink India</strong> — Voluntary Blood Donor Network. Always verify screening at a licensed blood bank.</p>
+      <div class="footer-links">
+        <a href="#find">Find Donors</a>
+        <a href="#register">Register</a>
+        <a href="#emergency">Emergency</a>
+        <a href="#compatibility">Compatibility</a>
+        <a href="#about">Privacy &amp; Contact</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Shared Datalist for 65+ Indian Cities -->
+  <datalist id="indian-cities-datalist"></datalist>
+
+  <!-- Toast Notifications -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- SW Update Banner -->
+  <div id="sw-update-toast" class="update-toast" role="alert" hidden>
+    <span>A new version of BloodLink is ready.</span>
+    <button type="button" id="sw-update-btn" class="btn btn-primary btn-sm">Update now</button>
+  </div>
+
+  <!-- Accessible Confirmation Modal -->
+  <div id="confirm-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+    <div class="modal-dialog">
+      <h2 id="modal-title">Confirm Action</h2>
+      <p id="modal-message"></p>
+      <div class="modal-actions">
+        <button type="button" id="modal-cancel-btn" class="btn btn-outline">Cancel</button>
+        <button type="button" id="modal-confirm-btn" class="btn btn-emergency">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/geo.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
