@@ -74,7 +74,15 @@ app.get('/health', (_req, res) => {
 // Rate-limit API routes
 app.use('/api', globalLimiter);
 
-// API v1 routes
+app.use('/api', async (req, res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (err) {
+    console.error('MongoDB connection failed:', err);
+    res.status(500).json({ message: 'Database connection failed: ' + err.message });
+  }
+});
 app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/donors', donorRoutes);
 app.use('/api/v1/requests', requestRoutes);
@@ -82,7 +90,7 @@ app.use('/api/v1/contact', contactRoutes);
 app.use('/api/v1/admin', adminRoutes);
 app.use('/api/v1/stats', statsRoutes);
 
-// Return 404 JSON for unknown API endpoints
+
 app.use('/api', notFoundHandler);
 
 // Static frontend & PWA assets
