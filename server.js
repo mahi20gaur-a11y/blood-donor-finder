@@ -73,7 +73,19 @@ app.get('/health', (_req, res) => {
 
 // Rate-limit API routes
 app.use('/api', globalLimiter);
+// Connect to MongoDB before handling API requests on Vercel
+app.use('/api', async (req, res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (err) {
+    next(err);
+  }
+});
 
+// Your existing routes start right below:
+app.use('/api/v1/auth', authRoutes);
+// ... other routes ...
 // API v1 routes
 app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/donors', donorRoutes);
